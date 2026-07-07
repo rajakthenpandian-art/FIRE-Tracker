@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>FIRE Tracker</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=DM+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+:root{--base:#F0F7F0;--surf:#FFFFFF;--surf2:#E5F1E5;--surf3:#D8EAD8;--bdr:#BDD8BD;--bdr2:#A8C8A8;--acc:#2E7D32;--acc-dim:#E8F5E9;--acc-txt:#1B5E20;--txt:#1C2B1C;--txt2:#3D5A3D;--txt3:#7B9B7B;--ok:#1B5E20;--ok-dim:#E8F5E9;--warn:#9C4700;--warn-dim:#FFF3E0;--bad:#B71C1C;--bad-dim:#FFEBEE;--r:8px;--rl:14px;}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+body{background:var(--base);color:var(--txt);font-family:'DM Sans',sans-serif;font-size:14px;line-height:1.5;}
+#gate{display:none;height:100vh;overflow-y:auto;align-items:center;justify-content:center;background:var(--base);}
+#app{display:none;flex-direction:row;height:100vh;overflow:hidden;}
+.sidebar{width:220px;min-width:220px;height:100vh;overflow-y:auto;background:var(--surf2);border-right:1px solid var(--bdr);display:flex;flex-direction:column;flex-shrink:0;}
+.sidebar-logo{padding:20px 16px 12px;border-bottom:1px solid var(--bdr);}
+.logo-name{font-size:18px;font-weight:600;color:var(--acc-txt);}
+.logo-tag{font-size:11px;color:var(--txt3);margin-top:2px;}
+.nav-list{flex:1;padding:12px 8px;display:flex;flex-direction:column;gap:2px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;cursor:pointer;border-radius:var(--r);color:var(--txt2);font-size:13.5px;font-weight:500;transition:background .15s,color .15s;user-select:none;}
+.nav-item i{font-size:17px;}
+.nav-item:hover,.nav-item.active{background:var(--acc-dim);color:var(--acc-txt);}
+.sidebar-foot{padding:12px 8px;border-top:1px solid var(--bdr);}
+.sess-info{padding:8px 10px;border-radius:var(--r);background:var(--surf3);font-size:12px;margin-bottom:8px;}
+.sess-name{font-weight:600;color:var(--txt2);}
+.sess-timer{color:var(--txt3);font-family:'DM Mono',monospace;font-size:11px;}
+.btn-signout{width:100%;background:transparent;border:1px solid var(--bdr2);border-radius:var(--r);padding:6px;cursor:pointer;color:var(--txt2);font-size:12px;font-family:inherit;}
+.btn-signout:hover{background:var(--bad-dim);color:var(--bad);border-color:var(--bad);}
+.main{flex:1;overflow-y:auto;padding:28px;min-width:0;}
+.sec{display:none;}
+.sec-title{font-size:22px;font-weight:600;color:var(--acc-txt);margin-bottom:4px;}
+.sec-sub{font-size:13.5px;color:var(--txt3);margin-bottom:20px;}
+.card{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--rl);padding:20px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+.card-edit{background:var(--surf);border:2px solid var(--acc);border-radius:var(--rl);padding:20px;margin-bottom:14px;}
+.btn-acc{background:var(--acc);color:#fff;border:none;border-radius:var(--r);padding:8px 18px;cursor:pointer;font-weight:500;font-family:inherit;font-size:13.5px;}
+.btn-acc:hover{background:var(--acc-txt);}
+.btn-sm{padding:5px 12px;font-size:12.5px;}
+.btn-edit{background:var(--surf2);color:var(--acc-txt);border:1px solid var(--bdr2);border-radius:var(--r);padding:6px 14px;cursor:pointer;font-family:inherit;font-size:12.5px;}
+.btn-edit:hover{background:var(--acc-dim);}
+.btn-bad{background:var(--bad-dim);color:var(--bad);border:1px solid var(--bad-dim);border-radius:var(--r);padding:6px 14px;cursor:pointer;font-family:inherit;font-size:12.5px;}
+.btn-bad:hover{background:#ffc9c9;}
+.btn-warn{background:var(--warn-dim);color:var(--warn);border:1px solid #f0c090;border-radius:var(--r);padding:6px 14px;cursor:pointer;font-family:inherit;font-size:12.5px;}
+input,select,textarea{background:#fff;border:1px solid var(--bdr2);border-radius:var(--r);padding:8px 12px;font-family:inherit;color:var(--txt);font-size:13.5px;width:100%;}
+input:focus,select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(46,125,50,.1);}
+label{font-size:12.5px;font-weight:500;color:var(--txt2);display:block;margin-bottom:4px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+.form-field{margin-bottom:12px;}
+.hchip{display:inline-block;padding:2px 10px;border-radius:99px;font-size:11.5px;font-weight:500;}
+.h-on{background:var(--ok-dim);color:var(--ok);}
+.h-off{background:var(--bad-dim);color:var(--bad);}
+.h-at{background:var(--warn-dim);color:var(--warn);}
+.h-neu{background:var(--surf3);color:var(--txt2);}
+.progress-bar-wrap{background:var(--surf3);border-radius:99px;height:8px;overflow:hidden;}
+.progress-bar-fill{background:var(--acc);border-radius:99px;height:8px;transition:width .4s;}
+.progress-bar-fill.warn{background:var(--warn);}
+.progress-bar-fill.bad{background:var(--bad);}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:16px;}
+.stat-card{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--rl);padding:16px;}
+.stat-label{font-size:11.5px;color:var(--txt3);font-weight:500;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px;}
+.stat-val{font-size:20px;font-weight:600;color:var(--acc-txt);}
+.stat-sub{font-size:11.5px;color:var(--txt3);margin-top:2px;}
+.divider{height:1px;background:var(--bdr);margin:16px 0;}
+.row-between{display:flex;align-items:center;justify-content:space-between;}
+.row-gap{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.mono{font-family:'DM Mono',monospace;}
+.txt-acc{color:var(--acc-txt);}.txt-muted{color:var(--txt3);}.txt-bad{color:var(--bad);}.txt-warn{color:var(--warn);}.txt-ok{color:var(--ok);}
+.fw6{font-weight:600;}.fw5{font-weight:500;}
+.fs12{font-size:12px;}.fs13{font-size:13px;}
+.mt4{margin-top:4px;}.mt8{margin-top:8px;}.mt12{margin-top:12px;}.mb4{margin-bottom:4px;}.mb8{margin-bottom:8px;}.mb12{margin-bottom:12px;}
+.gate-card{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--rl);padding:36px;width:380px;box-shadow:0 4px 24px rgba(0,0,0,.08);}
+.gate-logo{font-size:24px;font-weight:600;color:var(--acc-txt);margin-bottom:4px;}
+.gate-tag{font-size:13px;color:var(--txt3);margin-bottom:20px;}
+.gate-desc{font-size:13px;color:var(--txt2);margin-bottom:20px;background:var(--surf2);border-radius:var(--r);padding:10px 14px;}
+.gate-err{display:none;background:var(--bad-dim);color:var(--bad);border-radius:var(--r);padding:8px 12px;font-size:13px;margin-top:10px;}
+.gate-expired{display:none;background:var(--warn-dim);color:var(--warn);border-radius:var(--r);padding:8px 12px;font-size:13px;margin-bottom:14px;}
+.gate-admin-link{margin-top:16px;text-align:center;font-size:12px;color:var(--txt3);}
+.gate-admin-link a{color:var(--txt3);cursor:pointer;text-decoration:underline;}
+.guide-cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:24px;}
+.guide-card{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--rl);padding:16px;}
+.guide-card-icon{font-size:22px;color:var(--acc);margin-bottom:8px;}
+.guide-card-name{font-size:13.5px;font-weight:600;color:var(--txt);margin-bottom:4px;}
+.guide-card-desc{font-size:12.5px;color:var(--txt2);}
+.flow-wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:14px;background:var(--surf);border:1px solid var(--bdr);border-radius:var(--rl);margin-bottom:16px;}
+.flow-step{background:var(--acc-dim);color:var(--acc-txt);border-radius:var(--r);padding:6px 14px;font-size:13px;font-weight:500;}
+.flow-arrow{color:var(--txt3);}
+.inv-badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:500;background:var(--surf3);color:var(--txt2);}
+.action-item{display:flex;gap:10px;padding:12px 14px;background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r);margin-bottom:8px;}
+.action-item.warn{background:var(--warn-dim);border-color:#f0c090;}
+.action-item.bad{background:var(--bad-dim);border-color:#f5c6c6;}
+.action-item.ok{background:var(--ok-dim);border-color:#b2d4b2;}
+.action-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px;}
+.dot-ok{background:var(--ok);}.dot-warn{background:var(--warn);}.dot-bad{background:var(--bad);}
+.slider-wrap{margin-bottom:16px;}
+.slider-label{font-size:13px;font-weight:500;color:var(--txt2);margin-bottom:6px;display:flex;justify-content:space-between;}
+input[type=range]{padding:0;height:6px;accent-color:var(--acc);cursor:pointer;}
+.loan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;}
+.loan-item{background:var(--surf2);border-radius:var(--r);padding:10px 12px;}
+.loan-item-label{font-size:11px;color:var(--txt3);}
+.loan-item-val{font-size:14px;font-weight:600;color:var(--txt);}
+.tbl{width:100%;border-collapse:collapse;font-size:13px;}
+.tbl th{text-align:left;padding:8px 12px;background:var(--surf2);color:var(--txt2);font-weight:600;font-size:12px;border-bottom:1px solid var(--bdr);}
+.tbl td{padding:9px 12px;border-bottom:1px solid var(--bdr);}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl tr:hover td{background:var(--surf2);}
+.mono-box{background:var(--surf2);border:1px solid var(--bdr);border-radius:var(--r);padding:10px 14px;font-family:'DM Mono',monospace;font-size:13px;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+#toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:var(--acc);color:#fff;padding:10px 22px;border-radius:99px;font-size:13px;font-weight:500;z-index:999;box-shadow:0 4px 16px rgba(0,0,0,.15);pointer-events:none;opacity:0;transition:opacity .2s;}
+</style>
+</head>
+<body>
+<!-- ACCESS GATE -->
+<div id="gate" style="display:flex;">
+  <div class="gate-card">
+    <div class="gate-logo"><i class="ti ti-flame"></i> FIRE Tracker</div>
+    <div class="gate-tag">Financial Independence &bull; Retire Early</div>
+    <div class="gate-desc">This is a private planning tool. Enter your passcode to continue.</div>
+    <div id="gate-expired-msg" class="gate-expired">Your session expired. Enter your passcode again.</div>
+    <div class="form-field"><label for="gate-name">Your name (optional)</label><input type="text" id="gate-name" placeholder="e.g. Karthik" autocomplete="off"></div>
+    <div class="form-field"><label for="gate-code">Passcode</label><input type="password" id="gate-code" placeholder="Enter passcode" onkeydown="if(event.key==='Enter')tryAccess()"></div>
+    <button class="btn-acc" style="width:100%;margin-top:4px;" onclick="tryAccess()"><i class="ti ti-login"></i> Enter</button>
+    <div id="gate-err" class="gate-err"></div>
+    <div class="gate-admin-link"><a onclick="tryAdminAccess()">Owner access</a></div>
+    <div id="gate-admin-form" style="display:none;margin-top:8px">
+      <div class="form-field"><label for="gate-acode">Admin code</label><input type="password" id="gate-acode" placeholder="Enter admin code" onkeydown="if(event.key==='Enter')doAdminAccess()"></div>
+      <button class="btn-acc" style="width:100%;margin-top:4px;font-size:13px" onclick="doAdminAccess()"><i class="ti ti-shield"></i> Admin Enter</button>
+      <div id="gate-admin-err" class="gate-err"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" style="display:none;">
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-name"><i class="ti ti-flame" style="color:var(--acc)"></i> FIRE Tracker</div>
+      <div class="logo-tag">Financial Independence</div>
+    </div>
+    <div class="nav-list">
+      <div class="nav-item" data-sec="guide" onclick="activateSection('guide')"><i class="ti ti-compass"></i> Guide</div>
+      <div class="nav-item" data-sec="insights" onclick="activateSection('insights')"><i class="ti ti-chart-bar"></i> Insights</div>
+      <div class="nav-item" data-sec="profile" onclick="activateSection('profile')"><i class="ti ti-user"></i> Profile</div>
+      <div class="nav-item" data-sec="goals" onclick="activateSection('goals')"><i class="ti ti-target"></i> Goals</div>
+      <div class="nav-item" data-sec="investments" onclick="activateSection('investments')"><i class="ti ti-trending-up"></i> Investments</div>
+      <div class="nav-item" data-sec="funds" onclick="activateSection('funds')"><i class="ti ti-wallet"></i> Funds</div>
+      <div class="nav-item" data-sec="deps" onclick="activateSection('deps')"><i class="ti ti-link"></i> Dependencies</div>
+      <div class="nav-item" data-sec="juggle" onclick="activateSection('juggle')"><i class="ti ti-adjustments"></i> Juggle</div>
+      <div class="nav-item" id="nav-admin" data-sec="admin" onclick="activateSection('admin')" style="display:none"><i class="ti ti-shield"></i> Admin</div>
+    </div>
+    <div class="sidebar-foot">
+      <div class="sess-info">
+        <div class="sess-name"><i class="ti ti-user-circle" style="font-size:11px"></i> <span id="session-name">User</span></div>
+        <div class="sess-timer">Session: <span id="session-timer">--</span></div>
+      </div>
+      <div style="display:flex;gap:6px;margin-bottom:6px">
+        <button class="btn-edit btn-sm" style="flex:1;font-size:11px" onclick="loadSample()"><i class="ti ti-refresh"></i> Sample</button>
+        <button class="btn-edit btn-sm" style="flex:1;font-size:11px" onclick="_arm(this,startFresh)"><i class="ti ti-trash"></i> Fresh</button>
+      </div>
+      <button class="btn-signout" onclick="signOut()"><i class="ti ti-logout"></i> Sign out</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <!-- GUIDE -->
+    <div class="sec" id="sec-guide">
+      <div class="sec-title">How this works</div>
+      <div class="sec-sub">Eight sections. One coherent picture of your financial future.</div>
+      <div class="guide-cards">
+        <div class="guide-card"><div class="guide-card-icon"><i class="ti ti-user"></i></div><div class="guide-card-name">Profile</div><div class="guide-card-desc">Set your age, income, expenses, savings, and FIRE target age. Drives all corpus calculations.</div></div>
+        <div class="guide-card"><div class="guide-card-icon"><i class="ti ti-target"></i></div><div class="guide-card-name">Goals</div><div class="guide-card-desc">Add goals — FIRE corpus, travel, education, home loans. Each tracks progress toward its target.</div></div>
+        <div class="guide-card"><div class="guide-card-icon"><i class="ti ti-trending-up"></i></div><div class="guide-card-name">Investments</div><div class="guide-card-desc">List mutual funds, PPF, FDs, equity. Link each to a goal. SIPs auto-create projected fund entries.</div></div>
+        <div class="guide-card"><div class="guide-card-icon"><i class="ti ti-wallet"></i></div><div class="guide-card-name">Funds</div><div class="guide-card-desc">Lump-sum saved amounts and projected future inflows like bonuses and rental income.</div></div>
+        <div class="guide-card"><div class="guide-card-icon"><i class="ti ti-link"></i></div><div class="guide-card-name">Dependencies</div><div class="guide-card-desc">Financial obligations — parent support, sibling help. Shown as an annual cost picture.</div></div>
+        <div class="guide-card"><div class="guide-card-icon"><i class="ti ti-adjustments"></i></div><div class="guide-card-name">Juggle</div><div class="guide-card-desc">Simulate scenarios — change savings rate, shift timelines. See the ripple without saving.</div></div>
+        <div class="guide-card"><div class="guide-card-icon"><i class="ti ti-chart-bar"></i></div><div class="guide-card-name">Insights</div><div class="guide-card-desc">Dashboard — FIRE score, goal health, net worth, action items all in one view.</div></div>
+        <div class="guide-card"><div class="guide-card-icon"><i class="ti ti-compass"></i></div><div class="guide-card-name">Guide</div><div class="guide-card-desc">This page — understand the flow and rules before you dive in.</div></div>
+      </div>
+      <div class="card">
+        <div class="fw6 mb8">Data flow</div>
+        <div class="flow-wrap">
+          <div class="flow-step">Profile</div><span class="flow-arrow">&#8594;</span>
+          <div class="flow-step">Goals</div><span class="flow-arrow">&#8594;</span>
+          <div class="flow-step">Investments</div><span class="flow-arrow">&#8594;</span>
+          <div class="flow-step">Funds</div><span class="flow-arrow">&#8594;</span>
+          <div class="flow-step">Dependencies</div><span class="flow-arrow">&#8594;</span>
+          <div class="flow-step">Juggle</div><span class="flow-arrow">&#8594;</span>
+          <div class="flow-step">Insights</div>
+        </div>
+        <p class="txt-muted fs13">Each layer enriches the next. Insights is a live read of everything entered.</p>
+      </div>
+      <div class="card">
+        <div class="fw6 mb8">Key rules</div>
+        <ol style="padding-left:20px;font-size:13.5px;color:var(--txt2);line-height:2.2;">
+          <li>Each investment links to exactly one goal for clean projection tracking.</li>
+          <li>Liability goals (loans) use EMI math — outstanding, interest rate, tenure.</li>
+          <li>Saved and projected funds are summed alongside investment growth for each goal.</li>
+          <li>SIPs set in Investments auto-create locked projected fund entries — edit there.</li>
+          <li>Juggle never modifies saved data. It is a what-if simulator only.</li>
+          <li>FIRE corpus = Annual Expenses &times; Multiplier (25x is the classic 4% rule).</li>
+        </ol>
+      </div>
+      <div class="card">
+        <div class="fw6 mb8">Quick start</div>
+        <ol style="padding-left:20px;font-size:13.5px;color:var(--txt2);line-height:2.2;">
+          <li>Go to <strong>Profile</strong> and fill in age, income, expenses, and FIRE target age.</li>
+          <li>Go to <strong>Goals</strong> and add a FIRE corpus goal plus any other financial goals.</li>
+          <li>Go to <strong>Investments</strong> — list every investment, set the SIP, link to a goal.</li>
+          <li>Go to <strong>Funds</strong> and add lump sums and future inflows like bonuses.</li>
+          <li>Go to <strong>Dependencies</strong> and capture all recurring financial obligations.</li>
+          <li>Visit <strong>Insights</strong> to see your FIRE score, goal health, and what to fix.</li>
+        </ol>
+      </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div class="sec" id="sec-profile">
+      <div class="sec-title">Profile</div>
+      <div class="sec-sub">Your financial baseline — drives all projections.</div>
+      <div class="card">
+        <div class="form-row">
+          <div class="form-field"><label>Current Age</label><input type="number" id="p-age" min="18" max="80" oninput="upProf()"></div>
+          <div class="form-field"><label>FIRE Target Age</label><input type="number" id="p-fireAge" min="25" max="90" oninput="upProf()"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-field"><label>Annual Income (Rs.)</label><input type="number" id="p-income" min="0" oninput="upProf()"></div>
+          <div class="form-field"><label>Annual Expenses (Rs.)</label><input type="number" id="p-expenses" min="0" oninput="upProf()"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-field"><label>Monthly Savings (Rs.)</label><input type="number" id="p-savings" min="0" oninput="upProf()"></div>
+          <div class="form-field"><label>FIRE Multiplier (default 25)</label><input type="number" id="p-mult" min="10" max="50" oninput="upProf()"></div>
+        </div>
+        <div id="profile-computed" style="border-radius:var(--rl);margin-bottom:16px;"></div>
+        <button class="btn-acc" onclick="saveProfile()"><i class="ti ti-device-floppy"></i> Save Profile</button>
+      </div>
+    </div>
+
+    <!-- GOALS -->
+    <div class="sec" id="sec-goals">
+      <div class="sec-title">Goals</div>
+      <div class="sec-sub">Track every financial target — from FIRE to your next big purchase.</div>
+      <div id="goals-list"></div>
+      <div id="goal-add-form"></div>
+      <button class="btn-acc btn-sm" onclick="openAddGoal()"><i class="ti ti-plus"></i> Add Goal</button>
+    </div>
+
+    <!-- INVESTMENTS -->
+    <div class="sec" id="sec-investments">
+      <div class="sec-title">Investments</div>
+      <div class="sec-sub">All your active investments, each linked to a goal.</div>
+      <div id="inv-list"></div>
+      <div id="inv-add-form"></div>
+      <button class="btn-acc btn-sm" onclick="openAddInvestment()"><i class="ti ti-plus"></i> Add Investment</button>
+    </div>
+
+    <!-- FUNDS -->
+    <div class="sec" id="sec-funds">
+      <div class="sec-title">Funds</div>
+      <div class="sec-sub">Lump sums saved today and projected future cash inflows.</div>
+      <div class="row-between mb8"><div class="fw6 fs13">Saved Funds</div><button class="btn-acc btn-sm" onclick="openAddSaved()"><i class="ti ti-plus"></i> Add</button></div>
+      <div id="saved-list"></div>
+      <div id="saved-add-form"></div>
+      <div class="divider"></div>
+      <div class="row-between mb8"><div class="fw6 fs13">Projected Funds</div><button class="btn-acc btn-sm" onclick="openAddProj()"><i class="ti ti-plus"></i> Add</button></div>
+      <div id="proj-list"></div>
+      <div id="proj-add-form"></div>
+    </div>
+
+    <!-- DEPS -->
+    <div class="sec" id="sec-deps">
+      <div class="sec-title">Dependencies</div>
+      <div class="sec-sub">Financial obligations you carry for family or others.</div>
+      <div id="deps-total" class="card" style="background:var(--warn-dim);border-color:#f0c090;margin-bottom:16px;"></div>
+      <div id="deps-list"></div>
+      <div id="dep-add-form"></div>
+      <button class="btn-acc btn-sm" onclick="openAddDep()"><i class="ti ti-plus"></i> Add Dependency</button>
+    </div>
+
+    <!-- JUGGLE -->
+    <div class="sec" id="sec-juggle">
+      <div class="sec-title">Juggle</div>
+      <div class="sec-sub">What-if simulator &mdash; changes here do not save to your data.</div>
+      <div class="card">
+        <div class="fw6 mb12">Scenario Controls</div>
+        <div class="slider-wrap">
+          <div class="slider-label"><span>Savings rate adjustment</span><span id="j-sav-label" class="mono txt-acc">0%</span></div>
+          <input type="range" id="j-sav" min="-50" max="100" value="0" style="width:100%" oninput="juggleUpdate()">
+          <div class="row-between mt4"><span class="fs12 txt-muted">-50%</span><span class="fs12 txt-muted">+100%</span></div>
+        </div>
+        <div class="slider-wrap">
+          <div class="slider-label"><span>Return rate delta</span><span id="j-ret-label" class="mono txt-acc">+0%</span></div>
+          <input type="range" id="j-ret" min="-3" max="5" step="0.5" value="0" style="width:100%" oninput="juggleUpdate()">
+          <div class="row-between mt4"><span class="fs12 txt-muted">-3%</span><span class="fs12 txt-muted">+5%</span></div>
+        </div>
+        <button class="btn-edit btn-sm" onclick="resetJuggle()"><i class="ti ti-refresh"></i> Reset All</button>
+      </div>
+      <div id="juggle-goal-offsets"></div>
+      <div id="juggle-results"></div>
+    </div>
+
+    <!-- INSIGHTS -->
+    <div class="sec" id="sec-insights">
+      <div class="sec-title">Insights</div>
+      <div class="sec-sub">Your complete financial picture at a glance.</div>
+      <div id="insights-content"></div>
+    </div>
+
+    <!-- ADMIN -->
+    <div class="sec" id="sec-admin">
+      <div class="sec-title"><i class="ti ti-shield"></i> Owner Panel</div>
+      <div class="sec-sub">Administrative view &mdash; visible only to the owner.</div>
+      <div id="admin-content"></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ── Constants ─────────────────────────────────────────────────────────
+const PASSCODE='fire2025',ADMIN_CODE='fireowner25',SESSION_DURATION=7200000,ACCESS_KEY='fire_access_v1',CY=new Date().getFullYear();
+
+// ── Sample data ────────────────────────────────────────────────────────
+const SA={profile:{age:29,fireAge:44,income:2800000,expenses:1100000,savings:95000,mult:25},
+goals:[
+{id:1,name:'FIRE corpus',category:'fire',amount:0,year:2040,priority:'high',type:'standard'},
+{id:2,name:'Europe + Japan trip',category:'lifestyle',amount:800000,year:2026,priority:'medium',type:'standard'},
+{id:3,name:'Own apartment (Bengaluru)',category:'essential',amount:0,year:2032,priority:'high',type:'liability',assetType:'appreciating',assetValue:9500000,appreciationRate:7,loanType:'home',lender:'ICICI Bank',originalAmount:7200000,outstanding:6800000,interestRate:8.75,tenureYears:20,loanStartYear:2024,emi:63700}],
+investments:[
+{id:1,name:'Nifty 50 Index Fund',category:'mutual_fund',value:450000,sip:30000,returnRate:12,goalId:1},
+{id:2,name:'Mirae Asset US Equity ETF',category:'equity',value:180000,sip:10000,returnRate:14,goalId:1},
+{id:3,name:'PPF Account',category:'ppf',value:320000,sip:12500,returnRate:7.1,goalId:1},
+{id:4,name:'Travel savings FD',category:'fd',value:120000,sip:8000,returnRate:7,goalId:2}],
+dependencies:[{id:1,label:'Parents monthly support',description:'Fixed monthly transfer',amount:20000,freq:'monthly',startYear:2024,endYear:2050}],
+savedFunds:[{id:1,name:'Emergency fund',amount:330000,goalId:null}],
+projectedFunds:[
+{id:101,name:'Nifty 50 Index Fund SIP',amount:30000,freq:'monthly',startYear:2025,endYear:null,goalId:1,autoSip:true,invId:1},
+{id:102,name:'Mirae US ETF SIP',amount:10000,freq:'monthly',startYear:2025,endYear:null,goalId:1,autoSip:true,invId:2},
+{id:103,name:'PPF SIP',amount:12500,freq:'monthly',startYear:2025,endYear:null,goalId:1,autoSip:true,invId:3},
+{id:104,name:'Travel FD SIP',amount:8000,freq:'monthly',startYear:2025,endYear:null,goalId:2,autoSip:true,invId:4},
+{id:201,name:'Annual performance bonus',amount:200000,freq:'annual',startYear:2025,endYear:2030,goalId:1,autoSip:false}]};
+
+const SB={profile:{age:37,fireAge:52,income:6500000,expenses:2400000,savings:250000,mult:25},
+goals:[
+{id:1,name:'FIRE corpus',category:'fire',amount:0,year:2040,priority:'high',type:'standard'},
+{id:2,name:'Daughter foreign university fund',category:'education',amount:6000000,year:2033,priority:'high',type:'standard'},
+{id:3,name:'Family home SBI loan',category:'essential',amount:0,year:2035,priority:'high',type:'liability',assetType:'appreciating',assetValue:14000000,appreciationRate:6,loanType:'home',lender:'SBI Home Finance',originalAmount:9000000,outstanding:6800000,interestRate:8.65,tenureYears:20,loanStartYear:2020,emi:79700},
+{id:4,name:'Leh road trip',category:'lifestyle',amount:500000,year:2026,priority:'low',type:'standard'}],
+investments:[
+{id:1,name:'Parag Parikh Flexi Cap',category:'mutual_fund',value:2200000,sip:60000,returnRate:12,goalId:1},
+{id:2,name:'Axis Bluechip Fund',category:'mutual_fund',value:900000,sip:25000,returnRate:11,goalId:1},
+{id:3,name:'Gold Sovereign Bond',category:'gold',value:400000,sip:10000,returnRate:8,goalId:1},
+{id:4,name:'Daughter Nifty Next 50',category:'equity',value:600000,sip:20000,returnRate:13,goalId:2},
+{id:5,name:'PPF Raj',category:'ppf',value:1100000,sip:12500,returnRate:7.1,goalId:1},
+{id:6,name:'Leh trip FD',category:'fd',value:80000,sip:15000,returnRate:7,goalId:4}],
+dependencies:[
+{id:1,label:'In-laws medical cover',description:'Annual health insurance top-up',amount:180000,freq:'annual',startYear:2025,endYear:2045},
+{id:2,label:'Brother MBA support',description:'Interest-free loan',amount:800000,freq:'once',startYear:2026,endYear:null}],
+savedFunds:[
+{id:1,name:'Emergency fund',amount:1200000,goalId:null},
+{id:2,name:'Car replacement fund',amount:400000,goalId:null}],
+projectedFunds:[
+{id:101,name:'Parag Parikh SIP',amount:60000,freq:'monthly',startYear:2025,endYear:null,goalId:1,autoSip:true,invId:1},
+{id:102,name:'Axis Bluechip SIP',amount:25000,freq:'monthly',startYear:2025,endYear:null,goalId:1,autoSip:true,invId:2},
+{id:103,name:'Gold SGB SIP',amount:10000,freq:'monthly',startYear:2025,endYear:null,goalId:1,autoSip:true,invId:3},
+{id:104,name:'Daughter Nifty SIP',amount:20000,freq:'monthly',startYear:2025,endYear:null,goalId:2,autoSip:true,invId:4},
+{id:105,name:'PPF Raj SIP',amount:12500,freq:'monthly',startYear:2025,endYear:null,goalId:1,autoSip:true,invId:5},
+{id:106,name:'Leh FD SIP',amount:15000,freq:'monthly',startYear:2025,endYear:null,goalId:4,autoSip:true,invId:6},
+{id:201,name:'Year-end bonus',amount:500000,freq:'annual',startYear:2025,endYear:2035,goalId:1,autoSip:false},
+{id:202,name:'Raj project bonus',amount:300000,freq:'annual',startYear:2025,endYear:2032,goalId:1,autoSip:false}]};
+
+const SC={profile:{age:46,fireAge:53,income:12000000,expenses:4000000,savings:600000,mult:30},
+goals:[
+{id:1,name:'FIRE corpus',category:'fire',amount:0,year:2032,priority:'high',type:'standard'},
+{id:2,name:'Son IIT MBA fund',category:'education',amount:8000000,year:2028,priority:'high',type:'standard'},
+{id:3,name:'Farmhouse HDFC LAP',category:'lifestyle',amount:0,year:2029,priority:'medium',type:'liability',assetType:'appreciating',assetValue:18000000,appreciationRate:9,loanType:'lap',lender:'HDFC Bank',originalAmount:6000000,outstanding:3200000,interestRate:9.5,tenureYears:10,loanStartYear:2021,emi:46000},
+{id:4,name:'Legacy charity corpus',category:'legacy',amount:5000000,year:2035,priority:'low',type:'standard'}],
+investments:[
+{id:1,name:'Nifty 50 Direct',category:'mutual_fund',value:15000000,sip:100000,returnRate:12,goalId:1},
+{id:2,name:'Direct equity bluechip',category:'equity',value:8000000,sip:0,returnRate:13,goalId:1},
+{id:3,name:'NPS Tier I',category:'ppf',value:4500000,sip:50000,returnRate:9.5,goalId:1},
+{id:4,name:'FD ladder SBI',category:'fd',value:5000000,sip:0,returnRate:7.5,goalId:2},
+{id:5,name:'Son equity SIP',category:'equity',value:1200000,sip:30000,returnRate:14,goalId:2},
+{id:6,name:'Charity balanced fund',category:'mutual_fund',value:800000,sip:20000,returnRate:10,goalId:4}],
+dependencies:[
+{id:1,label:'Mother full-time care',description:'Elder care at home',amount:45000,freq:'monthly',startYear:2025,endYear:2038},
+{id:2,label:'Annual family holiday',description:'International trip',amount:600000,freq:'annual',startYear:2025,endYear:2032}],
+savedFunds:[
+{id:1,name:'Emergency reserve 12mo',amount:4000000,goalId:null},
+{id:2,name:'Windfall stock buyback',amount:2500000,goalId:1}],
+projectedFunds:[
+{id:101,name:'Nifty 50 SIP',amount:100000,freq:'monthly',startYear:2025,endYear:null,goalId:1,autoSip:true,invId:1},
+{id:102,name:'NPS SIP',amount:50000,freq:'monthly',startYear:2025,endYear:null,goalId:1,autoSip:true,invId:3},
+{id:103,name:'Son equity SIP',amount:30000,freq:'monthly',startYear:2025,endYear:null,goalId:2,autoSip:true,invId:5},
+{id:104,name:'Charity SIP',amount:20000,freq:'monthly',startYear:2025,endYear:null,goalId:4,autoSip:true,invId:6},
+{id:201,name:'Consulting retainer',amount:1500000,freq:'annual',startYear:2025,endYear:2030,goalId:1,autoSip:false},
+{id:202,name:'Rental income',amount:35000,freq:'monthly',startYear:2025,endYear:2045,goalId:1,autoSip:false},
+{id:203,name:'Q4 payout',amount:500000,freq:'annual',startYear:2025,endYear:2029,goalId:3,autoSip:false}]};
+
+const SAMPLES=[SA,SB,SC];
+
+// ── State ──────────────────────────────────────────────────────────────
+let S=(()=>{try{const d=JSON.parse(localStorage.getItem('fire_v9'));if(d)return d;}catch(e){}return JSON.parse(JSON.stringify(SAMPLES[Math.floor(Math.random()*SAMPLES.length)]));})();
+let J={savPct:0,retDelta:0,offsets:{},redirects:[]};
+
+// ── Math helpers ───────────────────────────────────────────────────────
+function fmt(n){if(n===null||n===undefined||isNaN(n))return'--';n=Math.round(n);if(Math.abs(n)>=10000000)return'Rs.'+(n/10000000).toFixed(2)+'Cr';if(Math.abs(n)>=100000)return'Rs.'+(n/100000).toFixed(2)+'L';return'Rs.'+n.toLocaleString('en-IN');}
+function pct(n){return(+(n||0)).toFixed(1)+'%';}
+function fmtM(m){if(m<=0)return'Paid off';if(m>=9999)return'Never';const y=Math.floor(m/12),mo=m%12;return y>0?y+'y '+mo+'m':mo+'m';}
+function fv(inv,yr,sip,rO){const r=(rO!==undefined?rO:inv.returnRate)/100,n=Math.max(0,yr-CY),mr=r/12,mo=n*12,cg=inv.value*Math.pow(1+r,n);return cg+(sip>0&&mr>0?sip*(Math.pow(1+mr,mo)-1)/mr:sip*mo);}
+function calcEMI(p,ar,m){if(!ar)return p/m;const r=ar/100/12;return p*r*Math.pow(1+r,m)/(Math.pow(1+r,m)-1);}
+function calcRem(o,ar,emi){if(!ar)return Math.ceil(o/(emi||1));const r=ar/100/12;if(emi<=o*r)return 9999;return Math.ceil(-Math.log(1-o*r/emi)/Math.log(1+r));}
+function calcPre(o,ar,emi,pre){const no=Math.max(0,o-pre);const om=calcRem(o,ar,emi),nm=calcRem(no,ar,emi);const savedMonths=om-nm;const savedInterest=Math.max(0,savedMonths*emi-pre);return{ms:savedMonths,is:savedInterest};}
+
+// ── Data helpers ───────────────────────────────────────────────────────
+function lInvs(gid,useJ){if(useJ&&J.redirects&&J.redirects.length){return S.investments.filter(i=>{const r=J.redirects.find(x=>x.invId===i.id);return r?r.toGoalId===gid:i.goalId===gid;});}return S.investments.filter(i=>i.goalId===gid);}
+function projI(g,useJ){if(g.type==='liability')return 0;const yr=g.year+((useJ&&J.offsets[g.id])||0);return lInvs(g.id,useJ).reduce((s,inv)=>{const sm=useJ?(1+(J.savPct||0)/100):1,ra=useJ?(J.retDelta||0):0;return s+fv(inv,yr,inv.sip*sm,inv.returnRate+ra);},0);}
+function projF(g,useJ){if(g.type==='liability')return 0;const yr=g.year+((useJ&&J.offsets[g.id])||0);let t=0;(S.savedFunds||[]).filter(f=>f.goalId===g.id).forEach(f=>t+=f.amount);(S.projectedFunds||[]).filter(f=>!f.autoSip&&f.goalId===g.id).forEach(f=>{const sy=f.startYear||CY;if(sy>yr)return;const ey=f.endYear?Math.min(f.endYear,yr):yr;if(f.freq==='once')t+=f.amount;else if(f.freq==='annual')t+=f.amount*Math.max(0,ey-sy+1);else if(f.freq==='monthly')t+=f.amount*Math.max(0,(ey-sy)*12);});return t;}
+function proj(g,useJ){return projI(g,useJ)+projF(g,useJ);}
+function fireT(){const p=S.profile||{};return(p.expenses||0)*(p.mult||25);}
+function gName(id){const g=S.goals.find(x=>x.id===id);return g?g.name:'Unlinked';}
+function nxtId(arr){return arr&&arr.length?Math.max(...arr.map(x=>x.id))+1:1;}
+function save(){localStorage.setItem('fire_v9',JSON.stringify(S));}
+function renderAll(){renderProfile();renderGoals();renderInvestments();renderFunds();renderDeps();renderJuggle();renderInsights();}
+
+// ── Access Gate ────────────────────────────────────────────────────────
+function checkAccess(){const s=JSON.parse(localStorage.getItem(ACCESS_KEY)||'null');if(s&&(Date.now()-s.ts)<SESSION_DURATION)showApp(s);else document.getElementById('gate').style.display='flex';}
+function tryAccess(){const nm=(document.getElementById('gate-name').value.trim()||'User'),cd=document.getElementById('gate-code').value.trim(),er=document.getElementById('gate-err');er.style.display='none';if(cd===PASSCODE||cd===ADMIN_CODE){const s={ts:Date.now(),name:nm,isAdmin:cd===ADMIN_CODE};localStorage.setItem(ACCESS_KEY,JSON.stringify(s));document.getElementById('gate').style.display='none';showApp(s);}else{er.textContent='Incorrect passcode. Request access from the owner.';er.style.display='block';}}
+function showApp(s){document.getElementById('app').style.display='flex';document.getElementById('session-name').textContent=s.name;if(s.isAdmin)document.getElementById('nav-admin').style.display='flex';startTimer(s.ts);activateSection(localStorage.getItem('fire_v9')?'insights':'guide');renderAll();}
+function startTimer(ts){const upd=()=>{const rem=SESSION_DURATION-(Date.now()-ts);if(rem<=0){document.getElementById('app').style.display='none';document.getElementById('gate').style.display='flex';document.getElementById('gate-expired-msg').style.display='block';document.getElementById('gate-code').value='';return;}const h=Math.floor(rem/3600000),m=Math.floor((rem%3600000)/60000),s2=Math.floor((rem%60000)/1000),el=document.getElementById('session-timer');el.textContent=h>0?h+'h '+m+'m':m>5?m+'m':m+'m '+s2+'s';if(rem<600000)el.style.color='var(--warn)';setTimeout(upd,rem<60000?1000:30000);};upd();}
+function tryAdminAccess(){const f=document.getElementById('gate-admin-form');f.style.display=f.style.display==='none'?'block':'none';}
+function doAdminAccess(){const c=document.getElementById('gate-acode').value.trim(),er=document.getElementById('gate-admin-err');er.style.display='none';if(c===ADMIN_CODE){const s={ts:Date.now(),name:'Owner',isAdmin:true};localStorage.setItem(ACCESS_KEY,JSON.stringify(s));document.getElementById('gate').style.display='none';showApp(s);activateSection('admin');}else{er.textContent='Incorrect admin code.';er.style.display='block';}}
+function signOut(){localStorage.removeItem(ACCESS_KEY);document.getElementById('app').style.display='none';document.getElementById('gate').style.display='flex';document.getElementById('gate-code').value='';document.getElementById('gate-err').style.display='none';}
+function activateSection(sec){document.querySelectorAll('.sec').forEach(s=>s.style.display='none');document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));const el=document.getElementById('sec-'+sec);if(el)el.style.display='block';const nav=document.querySelector('.nav-item[data-sec="'+sec+'"]');if(nav)nav.classList.add('active');if(sec==='insights')renderInsights();else if(sec==='goals')renderGoals();else if(sec==='investments')renderInvestments();else if(sec==='funds')renderFunds();else if(sec==='deps')renderDeps();else if(sec==='juggle')renderJuggle();else if(sec==='admin')renderAdmin();}
+
+// ── Profile ────────────────────────────────────────────────────────────
+function renderProfile(){const p=S.profile||{};['age','fireAge','income','expenses','savings','mult'].forEach(k=>{const el=document.getElementById('p-'+k);if(el)el.value=p[k]||'';});upProf();}
+function upProf(){const a=+document.getElementById('p-age').value||0,fa=+document.getElementById('p-fireAge').value||0,ex=+document.getElementById('p-expenses').value||0,m=+document.getElementById('p-mult').value||25,el=document.getElementById('profile-computed');if(el&&(a||fa||ex||m))el.innerHTML='<div class="grid-3" style="margin:0"><div class="stat-card"><div class="stat-label">FIRE Corpus Target</div><div class="stat-val">'+fmt(ex*m)+'</div></div><div class="stat-card"><div class="stat-label">Years to FIRE</div><div class="stat-val">'+Math.max(0,fa-a)+' yrs</div></div><div class="stat-card"><div class="stat-label">Multiplier</div><div class="stat-val">'+m+'x</div></div></div>';}
+function saveProfile(){S.profile={age:+document.getElementById('p-age').value||0,fireAge:+document.getElementById('p-fireAge').value||0,income:+document.getElementById('p-income').value||0,expenses:+document.getElementById('p-expenses').value||0,savings:+document.getElementById('p-savings').value||0,mult:+document.getElementById('p-mult').value||25};save();renderAll();showToast('Profile saved!');}
+
+// ── Goals ──────────────────────────────────────────────────────────────
+const CATS={fire:'FIRE',lifestyle:'Lifestyle',essential:'Essential',education:'Education',legacy:'Legacy',other:'Other'};
+const CATC={fire:'h-on',lifestyle:'h-neu',essential:'h-at',education:'h-at',legacy:'h-neu',other:'h-neu'};
+function renderGoals(){const el=document.getElementById('goals-list');if(!el)return;if(!S.goals.length){el.innerHTML='<div class="txt-muted fs13" style="padding:12px 0">No goals yet.</div>';return;}el.innerHTML=S.goals.map(g=>g.type==='liability'?rLiab(g):rStdG(g)).join('');}
+function rStdG(g){const p=proj(g,false),ip=projI(g,false),fp=projF(g,false),tgt=g.category==='fire'?fireT():g.amount,pd=tgt>0?Math.min(100,p/tgt*100):0,st=tgt===0?'neu':pd>=100?'on':pd>=70?'at':'off',bar=pd>=100?'':pd>=70?'warn':'bad',lb={on:'On Track',at:'At Risk',off:'Behind',neu:'No Target'};const lsf=(S.savedFunds||[]).filter(f=>f.goalId===g.id);const lpf=(S.projectedFunds||[]).filter(f=>!f.autoSip&&f.goalId===g.id);const fundChips=(lsf.length||lpf.length)?'<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px">'+lsf.map(f=>'<span style="background:var(--acc-dim);color:var(--acc-txt);font-size:11px;padding:2px 8px;border-radius:12px"><i class="ti ti-wallet" style="font-size:10px"></i> '+f.name+': '+fmt(f.amount)+'</span>').join('')+lpf.map(f=>'<span style="background:var(--acc-dim);color:var(--acc-txt);font-size:11px;padding:2px 8px;border-radius:12px"><i class="ti ti-calendar-event" style="font-size:10px"></i> '+f.name+': '+fmt(fundContrib(f,g))+'</span>').join('')+'</div>':'';return'<div class="card"><div class="row-between mb8"><div><span class="fw6 fs13">'+g.name+'</span><span class="hchip '+(CATC[g.category]||'h-neu')+'" style="margin-left:8px">'+(CATS[g.category]||g.category)+'</span>'+(tgt>0?'<span class="hchip h-'+st+'" style="margin-left:6px">'+lb[st]+'</span>':'')+'</div><div class="row-gap"><button class="btn-edit btn-sm" onclick="openEditGoal('+g.id+')"><i class="ti ti-pencil"></i></button><button class="btn-bad btn-sm" onclick="_arm(this,()=>delGoal('+g.id+'))"><i class="ti ti-trash"></i></button></div></div><div class="row-between fs13 mb8"><span class="txt-muted">Year: <strong>'+g.year+'</strong></span>'+(tgt>0?'<span>Target: <strong>'+fmt(tgt)+'</strong></span>':'<span class="txt-muted">FIRE corpus auto-calculated from profile</span>')+'</div>'+(tgt>0?'<div class="progress-bar-wrap mb4"><div class="progress-bar-fill '+bar+'" style="width:'+pd.toFixed(1)+'%"></div></div><div class="row-between fs12 txt-muted"><span>Projected: '+fmt(p)+' ('+pct(pd)+')</span><span>'+fmt(tgt)+'</span></div><div class="fs12 txt-muted mt4">Investments: '+fmt(ip)+' &bull; Funds: '+fmt(fp)+'</div>'+fundChips:'')+'</div>';}
+function rLiab(g){const rem=calcRem(g.outstanding||0,g.interestRate||0,g.emi||1),py=CY+Math.ceil(rem/12),ag=g.assetValue?g.assetValue*Math.pow(1+(g.appreciationRate||0)/100,Math.max(0,g.year-CY)):0;const prepS=(S.savedFunds||[]).filter(f=>f.goalId===g.id).reduce((t,f)=>t+f.amount,0);const prepP=(S.projectedFunds||[]).filter(f=>!f.autoSip&&f.goalId===g.id).reduce((t,f)=>t+fundContrib(f,g),0);const prepTot=prepS+prepP;let prepHtml='';if(prepTot>0){const adjOut=Math.max(0,(g.outstanding||0)-prepTot);const adjRem=calcRem(adjOut,g.interestRate||0,g.emi||1);const adjPy=CY+Math.ceil(adjRem/12);const savedMs=Math.max(0,rem-adjRem);const savedInt=Math.max(0,savedMs*(g.emi||0)-prepTot);prepHtml='<div style="background:var(--acc-dim);border-radius:var(--r);padding:8px 12px;margin-top:10px"><div class="fw5 fs12 mb6" style="color:var(--acc-txt)"><i class="ti ti-arrow-up-right"></i> With planned fund prepayments ('+fmt(prepTot)+')</div><div style="display:flex;flex-wrap:wrap;gap:14px;font-size:12px"><span>Remaining: <strong>'+fmtM(adjRem)+'</strong></span><span>Payoff: <strong>~'+adjPy+'</strong></span>'+(savedMs>0?'<span style="color:var(--ok);font-weight:500">Saves '+fmtM(savedMs)+' & ~'+fmt(savedInt)+' interest</span>':'')+'</div></div>';}return'<div class="card"><div class="row-between mb8"><div><span class="fw6 fs13">'+g.name+'</span><span class="hchip h-at" style="margin-left:8px">'+(g.loanType==='home'?'Home Loan':g.loanType==='lap'?'LAP':'Loan')+'</span>'+(g.lender?'<span class="hchip h-neu" style="margin-left:6px">'+g.lender+'</span>':'')+'</div><div class="row-gap"><button class="btn-edit btn-sm" onclick="openEditGoal('+g.id+')"><i class="ti ti-pencil"></i></button><button class="btn-bad btn-sm" onclick="_arm(this,()=>delGoal('+g.id+'))"><i class="ti ti-trash"></i></button></div></div><div class="loan-grid"><div class="loan-item"><div class="loan-item-label">Monthly EMI</div><div class="loan-item-val">'+fmt(g.emi)+'</div></div><div class="loan-item"><div class="loan-item-label">Outstanding</div><div class="loan-item-val">'+fmt(g.outstanding)+'</div></div><div class="loan-item"><div class="loan-item-label">Interest Rate</div><div class="loan-item-val">'+g.interestRate+'%</div></div><div class="loan-item"><div class="loan-item-label">Remaining</div><div class="loan-item-val">'+fmtM(rem)+'</div></div><div class="loan-item"><div class="loan-item-label">Payoff Year</div><div class="loan-item-val">~'+py+'</div></div><div class="loan-item"><div class="loan-item-label">Asset Value</div><div class="loan-item-val">'+fmt(g.assetValue)+'</div></div></div>'+(g.assetValue?'<div class="fs12 txt-muted mt8">Projected by '+g.year+': <strong>'+fmt(ag)+'</strong> @ '+g.appreciationRate+'% p.a.</div>':'')+prepHtml+'<div class="mt12"><div class="fs12 fw5 mb4">Prepayment simulator</div><div class="row-gap"><input type="number" id="pre-'+g.id+'" placeholder="Prepay amount (Rs.)" style="width:200px;font-size:12px"><button class="btn-edit btn-sm" onclick="simPre('+g.id+')">Simulate</button></div><div id="pre-r-'+g.id+'" class="fs12 txt-muted mt4"></div></div></div>';}
+function simPre(gid){const g=S.goals.find(x=>x.id===gid);if(!g)return;const a=+document.getElementById('pre-'+gid).value;if(!a)return;const r=calcPre(g.outstanding,g.interestRate,g.emi,a);document.getElementById('pre-r-'+gid).innerHTML='Prepaying <strong>'+fmt(a)+'</strong> saves <strong>'+fmtM(r.ms)+'</strong> and approx <strong>'+fmt(r.is)+'</strong> in interest.';}
+function openAddGoal(){document.getElementById('goal-add-form').innerHTML=rGF(null);document.getElementById('goal-add-form').scrollIntoView({behavior:'smooth'});}
+function openEditGoal(id){const g=S.goals.find(x=>x.id===id);if(!g)return;document.getElementById('goal-add-form').innerHTML=rGF(g);document.getElementById('goal-add-form').scrollIntoView({behavior:'smooth'});}
+function rGF(g){const il=g&&g.type==='liability',id=g?g.id:'new';
+const co=Object.entries(CATS).map(([v,l])=>'<option value="'+v+'"'+(g&&g.category===v?' selected':'')+'>'+l+'</option>').join('');
+const po=['high','medium','low'].map(v=>'<option value="'+v+'"'+(g&&g.priority===v?' selected':'')+'>'+v[0].toUpperCase()+v.slice(1)+'</option>').join('');
+const lt=[['home','Home Loan'],['lap','LAP'],['personal','Personal'],['other','Other']].map(([v,l])=>'<option value="'+v+'"'+(g&&g.loanType===v?' selected':'')+'>'+l+'</option>').join('');
+const at=[['appreciating','Appreciating'],['depreciating','Depreciating']].map(([v,l])=>'<option value="'+v+'"'+(g&&g.assetType===v?' selected':'')+'>'+l+'</option>').join('');
+return'<div class="card-edit"><div class="fw6 mb12">'+(g?'Edit Goal':'New Goal')+'</div><div class="form-row"><div class="form-field"><label>Goal Name</label><input id="gn-'+id+'" value="'+(g?g.name:'').replace(/"/g,"&quot;")+'"></div><div class="form-field"><label>Type</label><select id="gt-'+id+'" onchange="onGT(\''+id+'\')"><option value="standard"'+(!il?' selected':'')+'>Standard</option><option value="liability"'+(il?' selected':'')+'>Liability (Loan)</option></select></div></div><div class="form-row"><div class="form-field"><label>Category</label><select id="gc-'+id+'">'+co+'</select></div><div class="form-field"><label>Priority</label><select id="gp-'+id+'">'+po+'</select></div></div><div id="gs-'+id+'" style="'+(il?'display:none':'')+'"><div class="form-row"><div class="form-field"><label>Target Amount (Rs.) &mdash; 0 for FIRE auto</label><input type="number" id="ga-'+id+'" value="'+(g&&!il?g.amount:0)+'"></div><div class="form-field"><label>Target Year</label><input type="number" id="gy-'+id+'" value="'+(g?g.year:CY+10)+'"></div></div></div><div id="gl-'+id+'" style="'+(il?'':'display:none')+'"><div class="form-row"><div class="form-field"><label>Lender</label><input id="gle-'+id+'" value="'+(g&&g.lender?g.lender:'')+'"></div><div class="form-field"><label>Loan Type</label><select id="glt-'+id+'">'+lt+'</select></div></div><div class="form-row"><div class="form-field"><label>Original Amount (Rs.)</label><input type="number" id="gor-'+id+'" value="'+(g&&g.originalAmount||0)+'"></div><div class="form-field"><label>Outstanding (Rs.)</label><input type="number" id="gos-'+id+'" value="'+(g&&g.outstanding||0)+'"></div></div><div class="form-row"><div class="form-field"><label>Interest Rate (%)</label><input type="number" step="0.01" id="gir-'+id+'" value="'+(g&&g.interestRate||8.5)+'"></div><div class="form-field"><label>Tenure (years)</label><input type="number" id="gte-'+id+'" value="'+(g&&g.tenureYears||20)+'"></div></div><div class="form-row"><div class="form-field"><label>Loan Start Year</label><input type="number" id="gls-'+id+'" value="'+(g&&g.loanStartYear||CY)+'"></div><div class="form-field"><label>Monthly EMI (Rs.) &mdash; 0 = auto-calc</label><input type="number" id="gem-'+id+'" value="'+(g&&g.emi||0)+'"></div></div><div class="form-row"><div class="form-field"><label>Asset Value (Rs.)</label><input type="number" id="gav-'+id+'" value="'+(g&&g.assetValue||0)+'"></div><div class="form-field"><label>Appreciation Rate (%)</label><input type="number" step="0.1" id="gar-'+id+'" value="'+(g&&g.appreciationRate||7)+'"></div></div><div class="form-row"><div class="form-field"><label>Asset Type</label><select id="gat-'+id+'">'+at+'</select></div><div class="form-field"><label>Goal Year</label><input type="number" id="gyl-'+id+'" value="'+(g?g.year:CY+15)+'"></div></div></div><div class="row-gap mt4"><button class="btn-acc btn-sm" onclick="saveGoal(\''+id+'\')"><i class="ti ti-device-floppy"></i> Save</button><button class="btn-edit btn-sm" onclick="cancelGF()">Cancel</button></div></div>';}
+function onGT(id){const t=document.getElementById('gt-'+id).value;document.getElementById('gs-'+id).style.display=t==='standard'?'':'none';document.getElementById('gl-'+id).style.display=t==='liability'?'':'none';}
+function cancelGF(){document.getElementById('goal-add-form').innerHTML='';}
+function saveGoal(id){const isN=id==='new',t=document.getElementById('gt-'+id).value,il=t==='liability';let g={id:isN?nxtId(S.goals):+id,name:document.getElementById('gn-'+id).value.trim(),category:document.getElementById('gc-'+id).value,priority:document.getElementById('gp-'+id).value,type:t};if(il){g.year=+document.getElementById('gyl-'+id).value||CY+15;g.lender=document.getElementById('gle-'+id).value.trim();g.loanType=document.getElementById('glt-'+id).value;g.originalAmount=+document.getElementById('gor-'+id).value||0;g.outstanding=+document.getElementById('gos-'+id).value||0;g.interestRate=+document.getElementById('gir-'+id).value||0;g.tenureYears=+document.getElementById('gte-'+id).value||20;g.loanStartYear=+document.getElementById('gls-'+id).value||CY;let e=+document.getElementById('gem-'+id).value||0;if(!e)e=calcEMI(g.outstanding,g.interestRate,g.tenureYears*12);g.emi=Math.round(e);g.assetValue=+document.getElementById('gav-'+id).value||0;g.appreciationRate=+document.getElementById('gar-'+id).value||0;g.assetType=document.getElementById('gat-'+id).value;g.amount=0;}else{g.amount=+document.getElementById('ga-'+id).value||0;g.year=+document.getElementById('gy-'+id).value||CY+10;}if(isN)S.goals.push(g);else{const i=S.goals.findIndex(x=>x.id===+id);if(i>=0)S.goals[i]=g;}cancelGF();save();renderGoals();renderInsights();showToast(isN?'Goal added!':'Goal updated!');}
+function delGoal(id){S.goals=S.goals.filter(g=>g.id!==id);save();renderGoals();renderInsights();}
+
+// ── Investments ────────────────────────────────────────────────────────
+const ICATS={mutual_fund:'Mutual Fund',equity:'Equity',ppf:'PPF / NPS',fd:'FD',gold:'Gold',other:'Other'};
+function renderInvestments(){const el=document.getElementById('inv-list');if(!el)return;if(!S.investments.length){el.innerHTML='<div class="txt-muted fs13">No investments yet.</div>';return;}el.innerHTML=S.investments.map(v=>'<div class="card"><div class="row-between mb8"><div><span class="fw6 fs13">'+v.name+'</span><span class="inv-badge" style="margin-left:8px">'+(ICATS[v.category]||v.category)+'</span></div><div class="row-gap"><button class="btn-edit btn-sm" onclick="openEditInv('+v.id+')"><i class="ti ti-pencil"></i></button><button class="btn-bad btn-sm" onclick="_arm(this,()=>delInv('+v.id+'))"><i class="ti ti-trash"></i></button></div></div><div class="grid-3 fs13"><div><span class="txt-muted">Current Value</span><br><strong>'+fmt(v.value)+'</strong></div><div><span class="txt-muted">Monthly SIP</span><br><strong>'+fmt(v.sip)+'/mo</strong></div><div><span class="txt-muted">Expected Return</span><br><strong>'+v.returnRate+'% p.a.</strong></div></div><div class="fs12 txt-muted mt4">Goal: <strong>'+(v.goalId?gName(v.goalId):'Unlinked')+'</strong></div></div>').join('');}
+function openAddInvestment(){document.getElementById('inv-add-form').innerHTML=rIF(null);document.getElementById('inv-add-form').scrollIntoView({behavior:'smooth'});}
+function openEditInv(id){const v=S.investments.find(x=>x.id===id);if(!v)return;document.getElementById('inv-add-form').innerHTML=rIF(v);document.getElementById('inv-add-form').scrollIntoView({behavior:'smooth'});}
+function rIF(v){const id=v?v.id:'new',co=Object.entries(ICATS).map(([k,l])=>'<option value="'+k+'"'+(v&&v.category===k?' selected':'')+'>'+l+'</option>').join(''),go=S.goals.filter(g=>g.type!=='liability').map(g=>'<option value="'+g.id+'"'+(v&&v.goalId===g.id?' selected':'')+'>'+g.name+'</option>').join('');return'<div class="card-edit"><div class="fw6 mb12">'+(v?'Edit':'New')+' Investment</div><div class="form-row"><div class="form-field"><label>Investment Name</label><input id="in-'+id+'" value="'+(v?v.name:'').replace(/"/g,"&quot;")+'"></div><div class="form-field"><label>Category</label><select id="ic-'+id+'">'+co+'</select></div></div><div class="form-row"><div class="form-field"><label>Current Value (Rs.)</label><input type="number" id="iv-'+id+'" value="'+(v?v.value:0)+'"></div><div class="form-field"><label>Monthly SIP (Rs.)</label><input type="number" id="is-'+id+'" value="'+(v?v.sip:0)+'"></div></div><div class="form-row"><div class="form-field"><label>Expected Return (% p.a.)</label><input type="number" step="0.1" id="ir-'+id+'" value="'+(v?v.returnRate:12)+'"></div><div class="form-field"><label>Linked Goal</label><select id="ig-'+id+'"><option value="">-- None --</option>'+go+'</select></div></div><div class="row-gap"><button class="btn-acc btn-sm" onclick="saveInv(\''+id+'\')"><i class="ti ti-device-floppy"></i> Save</button><button class="btn-edit btn-sm" onclick="cancelIF()">Cancel</button></div></div>';}
+function cancelIF(){document.getElementById('inv-add-form').innerHTML='';}
+function saveInv(id){const isN=id==='new',sip=+document.getElementById('is-'+id).value||0,gid=+document.getElementById('ig-'+id).value||null,v={id:isN?nxtId(S.investments):+id,name:document.getElementById('in-'+id).value.trim(),category:document.getElementById('ic-'+id).value,value:+document.getElementById('iv-'+id).value||0,sip,returnRate:+document.getElementById('ir-'+id).value||12,goalId:gid};if(isN){S.investments.push(v);if(sip>0)mkSip(v);}else{const i=S.investments.findIndex(x=>x.id===v.id);if(i>=0)S.investments[i]=v;syncSip(v);}cancelIF();save();renderInvestments();renderFunds();renderInsights();renderGoals();showToast(isN?'Investment added!':'Investment updated!');}
+function mkSip(v){S.projectedFunds=S.projectedFunds||[];S.projectedFunds.push({id:Date.now(),name:v.name+' SIP',amount:v.sip,freq:'monthly',startYear:CY,endYear:null,goalId:v.goalId,autoSip:true,invId:v.id});}
+function syncSip(v){S.projectedFunds=S.projectedFunds||[];const ex=S.projectedFunds.filter(f=>f.autoSip&&f.invId===v.id);if(v.sip>0){if(!ex.length)mkSip(v);else ex.forEach(f=>{f.amount=v.sip;f.goalId=v.goalId;f.name=v.name+' SIP';});}else S.projectedFunds=S.projectedFunds.filter(f=>!(f.autoSip&&f.invId===v.id));}
+function delInv(id){S.investments=S.investments.filter(i=>i.id!==id);S.projectedFunds=(S.projectedFunds||[]).filter(f=>!(f.autoSip&&f.invId===id));save();renderInvestments();renderFunds();renderInsights();renderGoals();}
+
+// ── Funds ──────────────────────────────────────────────────────────────
+function renderFunds(){rSaved();rProj();}
+function rSaved(){const el=document.getElementById('saved-list');if(!el)return;const fs=S.savedFunds||[];if(!fs.length){el.innerHTML='<div class="txt-muted fs13 mb8">No saved funds yet.</div>';return;}el.innerHTML=fs.map(f=>'<div class="card"><div class="row-between"><div><span class="fw6 fs13">'+f.name+'</span><span class="hchip h-neu" style="margin-left:8px">'+(f.goalId?gName(f.goalId):'Unlinked')+'</span></div><div class="row-gap"><span class="fw6 txt-acc mono">'+fmt(f.amount)+'</span><button class="btn-edit btn-sm" onclick="openEditSF('+f.id+')"><i class="ti ti-pencil"></i></button><button class="btn-bad btn-sm" onclick="_arm(this,()=>delSF('+f.id+'))"><i class="ti ti-trash"></i></button></div></div>'+(f.goalId?(()=>{const lg=S.goals.find(x=>x.id===f.goalId);return fundImpactHtml(f,lg,f.amount);})():'')+'</div>').join('');}
+function openAddSaved(){document.getElementById('saved-add-form').innerHTML=rSFForm(null);}
+function openEditSF(id){const f=(S.savedFunds||[]).find(x=>x.id===id);if(!f)return;document.getElementById('saved-add-form').innerHTML=rSFForm(f);}
+function rSFForm(f){const id=f?f.id:'new',go=S.goals.map(g=>'<option value="'+g.id+'"'+(f&&f.goalId===g.id?' selected':'')+'>'+g.name+'</option>').join('');return'<div class="card-edit"><div class="fw6 mb12">'+(f?'Edit':'New')+' Saved Fund</div><div class="form-row"><div class="form-field"><label>Name</label><input id="sfn-'+id+'" value="'+(f?f.name:'').replace(/"/g,"&quot;")+'"></div><div class="form-field"><label>Amount (Rs.)</label><input type="number" id="sfa-'+id+'" value="'+(f?f.amount:0)+'"></div></div><div class="form-field"><label>Link to Goal (optional)</label><select id="sfg-'+id+'"><option value="">-- None --</option>'+go+'</select></div><div class="row-gap mt8"><button class="btn-acc btn-sm" onclick="saveSF(\''+id+'\')"><i class="ti ti-device-floppy"></i> Save</button><button class="btn-edit btn-sm" onclick="document.getElementById(\'saved-add-form\').innerHTML=\'\'">Cancel</button></div></div>';}
+function saveSF(id){const isN=id==='new',f={id:isN?nxtId(S.savedFunds||[]):+id,name:document.getElementById('sfn-'+id).value.trim(),amount:+document.getElementById('sfa-'+id).value||0,goalId:+document.getElementById('sfg-'+id).value||null};S.savedFunds=S.savedFunds||[];if(isN)S.savedFunds.push(f);else{const i=S.savedFunds.findIndex(x=>x.id===f.id);if(i>=0)S.savedFunds[i]=f;}document.getElementById('saved-add-form').innerHTML='';save();renderFunds();renderInsights();renderGoals();showToast('Saved fund updated!');}
+function delSF(id){S.savedFunds=(S.savedFunds||[]).filter(f=>f.id!==id);save();renderFunds();renderInsights();renderGoals();}
+function rProj(){const el=document.getElementById('proj-list');if(!el)return;const fs=S.projectedFunds||[];if(!fs.length){el.innerHTML='<div class="txt-muted fs13 mb8">No projected funds yet.</div>';return;}el.innerHTML=fs.map(f=>{if(f.autoSip)return'<div class="card" style="opacity:.85"><div class="row-between"><div><span class="fw6 fs13">'+f.name+'</span><span class="hchip h-neu" style="margin-left:8px"><i class="ti ti-lock" style="font-size:10px"></i> Auto-SIP</span>'+(f.goalId?'<span class="hchip h-neu" style="margin-left:6px">'+gName(f.goalId)+'</span>':'')+'</div><span class="fw6 txt-acc mono">'+fmt(f.amount)+'/mo</span></div><div class="fs12 txt-muted mt4">Managed via Investments &mdash; edit the SIP there.</div></div>';const fl={monthly:'monthly',annual:'annual',once:'one-time'}[f.freq]||f.freq;const _ig=f.goalId?S.goals.find(x=>x.id===f.goalId):null;return'<div class="card"><div class="row-between"><div><span class="fw6 fs13">'+f.name+'</span>'+(f.goalId?'<span class="hchip h-neu" style="margin-left:8px">'+gName(f.goalId)+'</span>':'')+'</div><div class="row-gap"><span class="fw6 txt-acc mono">'+fmt(f.amount)+' <span class="fs12 txt-muted">/'+fl+'</span></span><button class="btn-edit btn-sm" onclick="openEditPF('+f.id+')"><i class="ti ti-pencil"></i></button><button class="btn-bad btn-sm" onclick="_arm(this,()=>delPF('+f.id+'))"><i class="ti ti-trash"></i></button></div></div><div class="fs12 txt-muted mt4">'+(f.startYear||CY)+' to '+(f.endYear||'ongoing')+'</div>'+(_ig?fundImpactHtml(f,_ig):'')+'</div>';}).join('');}
+function openAddProj(){document.getElementById('proj-add-form').innerHTML=rPFForm(null);}
+function openEditPF(id){const f=(S.projectedFunds||[]).find(x=>x.id===id);if(!f||f.autoSip)return;document.getElementById('proj-add-form').innerHTML=rPFForm(f);}
+function rPFForm(f){const id=f?f.id:'new',go=S.goals.map(g=>'<option value="'+g.id+'"'+(f&&f.goalId===g.id?' selected':'')+'>'+g.name+'</option>').join('');return'<div class="card-edit"><div class="fw6 mb12">'+(f?'Edit':'New')+' Projected Fund</div><div class="form-row"><div class="form-field"><label>Name</label><input id="pfn-'+id+'" value="'+(f?f.name:'').replace(/"/g,"&quot;")+'"></div><div class="form-field"><label>Amount (Rs.)</label><input type="number" id="pfa-'+id+'" value="'+(f?f.amount:0)+'"></div></div><div class="form-row"><div class="form-field"><label>Frequency</label><select id="pff-'+id+'"><option value="monthly"'+(f&&f.freq==="monthly"?" selected":"")+'>Monthly</option><option value="annual"'+(f&&f.freq==="annual"?" selected":"")+'>Annual</option><option value="once"'+(f&&f.freq==="once"?" selected":"")+'>One-time</option></select></div><div class="form-field"><label>Link to Goal</label><select id="pfg-'+id+'"><option value="">-- None --</option>'+go+'</select></div></div><div class="form-row"><div class="form-field"><label>Start Year</label><input type="number" id="pfs-'+id+'" value="'+(f?f.startYear:CY)+'"></div><div class="form-field"><label>End Year (blank = ongoing)</label><input type="number" id="pfe-'+id+'" value="'+(f&&f.endYear?f.endYear:'')+'"></div></div><div class="row-gap"><button class="btn-acc btn-sm" onclick="savePF(\''+id+'\')"><i class="ti ti-device-floppy"></i> Save</button><button class="btn-edit btn-sm" onclick="document.getElementById(\'proj-add-form\').innerHTML=\'\'">Cancel</button></div></div>';}
+function savePF(id){const isN=id==='new',ev=document.getElementById('pfe-'+id).value,f={id:isN?nxtId(S.projectedFunds||[]):+id,name:document.getElementById('pfn-'+id).value.trim(),amount:+document.getElementById('pfa-'+id).value||0,freq:document.getElementById('pff-'+id).value,startYear:+document.getElementById('pfs-'+id).value||CY,endYear:ev?+ev:null,goalId:+document.getElementById('pfg-'+id).value||null,autoSip:false};S.projectedFunds=S.projectedFunds||[];if(isN)S.projectedFunds.push(f);else{const i=S.projectedFunds.findIndex(x=>x.id===f.id);if(i>=0)S.projectedFunds[i]=f;}document.getElementById('proj-add-form').innerHTML='';save();renderFunds();renderInsights();renderGoals();showToast('Projected fund updated!');}
+function delPF(id){S.projectedFunds=(S.projectedFunds||[]).filter(f=>f.id!==id);save();renderFunds();renderInsights();renderGoals();}
+
+// ── Dependencies ───────────────────────────────────────────────────────
+const FL={monthly:'Monthly',annual:'Annual',once:'One-time'};
+function renderDeps(){const ds=S.dependencies||[];let ann=0;ds.forEach(d=>{if(d.freq==='monthly')ann+=(d.amount||0)*12;else if(d.freq==='annual')ann+=d.amount||0;});const te=document.getElementById('deps-total');if(te)te.innerHTML='<div class="row-between"><div><div class="stat-label">Total Annual Dependency Cost</div><div class="stat-val" style="color:var(--warn)">'+fmt(ann)+'</div></div><div class="txt-muted fs13">'+ds.length+' obligation'+(ds.length!==1?'s':'')+'</div></div>';const el=document.getElementById('deps-list');if(!el)return;if(!ds.length){el.innerHTML='<div class="txt-muted fs13 mb8">No dependencies tracked.</div>';return;}el.innerHTML=ds.map(d=>'<div class="card"><div class="row-between mb4"><div><span class="fw6 fs13">'+d.label+'</span><span class="hchip h-at" style="margin-left:8px">'+(FL[d.freq]||d.freq)+'</span></div><div class="row-gap"><span class="fw6 txt-warn mono">'+fmt(d.amount)+' <span class="fs12 txt-muted">/'+d.freq+'</span></span><button class="btn-edit btn-sm" onclick="openEditDep('+d.id+')"><i class="ti ti-pencil"></i></button><button class="btn-bad btn-sm" onclick="_arm(this,()=>delDep('+d.id+'))"><i class="ti ti-trash"></i></button></div></div>'+(d.description?'<div class="fs12 txt-muted">'+d.description+'</div>':'')+'<div class="fs12 txt-muted mt4">'+d.startYear+' to '+(d.endYear||'indefinite')+'</div></div>').join('');}
+function openAddDep(){document.getElementById('dep-add-form').innerHTML=rDF(null);document.getElementById('dep-add-form').scrollIntoView({behavior:'smooth'});}
+function openEditDep(id){const d=(S.dependencies||[]).find(x=>x.id===id);if(!d)return;document.getElementById('dep-add-form').innerHTML=rDF(d);}
+function rDF(d){const id=d?d.id:'new';return'<div class="card-edit"><div class="fw6 mb12">'+(d?'Edit':'New')+' Dependency</div><div class="form-row"><div class="form-field"><label>Label</label><input id="dl-'+id+'" value="'+(d?d.label:'').replace(/"/g,"&quot;")+'"></div><div class="form-field"><label>Amount (Rs.)</label><input type="number" id="da-'+id+'" value="'+(d?d.amount:0)+'"></div></div><div class="form-row"><div class="form-field"><label>Frequency</label><select id="df-'+id+'"><option value="monthly"'+(d&&d.freq==="monthly"?" selected":"")+'>Monthly</option><option value="annual"'+(d&&d.freq==="annual"?" selected":"")+'>Annual</option><option value="once"'+(d&&d.freq==="once"?" selected":"")+'>One-time</option></select></div><div class="form-field"><label>Description</label><input id="dd-'+id+'" value="'+(d?d.description||'':'').replace(/"/g,"&quot;")+'"></div></div><div class="form-row"><div class="form-field"><label>Start Year</label><input type="number" id="ds-'+id+'" value="'+(d?d.startYear:CY)+'"></div><div class="form-field"><label>End Year (blank = indefinite)</label><input type="number" id="de-'+id+'" value="'+(d&&d.endYear?d.endYear:'')+'"></div></div><div class="row-gap"><button class="btn-acc btn-sm" onclick="saveDep(\''+id+'\')"><i class="ti ti-device-floppy"></i> Save</button><button class="btn-edit btn-sm" onclick="document.getElementById(\'dep-add-form\').innerHTML=\'\'">Cancel</button></div></div>';}
+function saveDep(id){const isN=id==='new',ev=document.getElementById('de-'+id).value,d={id:isN?nxtId(S.dependencies||[]):+id,label:document.getElementById('dl-'+id).value.trim(),amount:+document.getElementById('da-'+id).value||0,freq:document.getElementById('df-'+id).value,description:document.getElementById('dd-'+id).value.trim(),startYear:+document.getElementById('ds-'+id).value||CY,endYear:ev?+ev:null};S.dependencies=S.dependencies||[];if(isN)S.dependencies.push(d);else{const i=S.dependencies.findIndex(x=>x.id===d.id);if(i>=0)S.dependencies[i]=d;}document.getElementById('dep-add-form').innerHTML='';save();renderDeps();showToast('Dependency saved!');}
+function delDep(id){S.dependencies=(S.dependencies||[]).filter(d=>d.id!==id);save();renderDeps();}
+
+// ── Juggle ─────────────────────────────────────────────────────────────
+function renderJuggle(){const sv=document.getElementById('j-sav'),rv=document.getElementById('j-ret');if(sv){sv.value=J.savPct;document.getElementById('j-sav-label').textContent=(J.savPct>=0?'+':'')+J.savPct+'%';}if(rv){rv.value=J.retDelta;document.getElementById('j-ret-label').textContent=(J.retDelta>=0?'+':'')+J.retDelta+'%';}rJO();rJR();}
+function juggleUpdate(){J.savPct=+document.getElementById('j-sav').value;J.retDelta=+document.getElementById('j-ret').value;document.getElementById('j-sav-label').textContent=(J.savPct>=0?'+':'')+J.savPct+'%';document.getElementById('j-ret-label').textContent=(J.retDelta>=0?'+':'')+J.retDelta+'%';rJR();}
+function resetJuggle(){J={savPct:0,retDelta:0,offsets:{},redirects:[]};renderJuggle();}
+function rJO(){const el=document.getElementById('juggle-goal-offsets');if(!el)return;const gs=S.goals.filter(g=>g.type==='standard');if(!gs.length){el.innerHTML='';return;}el.innerHTML='<div class="card"><div class="fw6 mb12">Timeline Shifts (per goal)</div>'+gs.map(g=>{const o=J.offsets[g.id]||0;return'<div class="slider-wrap"><div class="slider-label"><span>'+g.name+'</span><span id="jo-'+g.id+'" class="mono txt-acc">'+(o>=0?'+':'')+o+'y</span></div><input type="range" id="jos-'+g.id+'" min="-5" max="5" value="'+o+'" style="width:100%" oninput="jOff('+g.id+')"><div class="row-between mt4"><span class="fs12 txt-muted">-5 years</span><span class="fs12 txt-muted">+5 years</span></div></div>';}).join('')+'</div>';}
+function jOff(gid){J.offsets[gid]=+document.getElementById('jos-'+gid).value;document.getElementById('jo-'+gid).textContent=(J.offsets[gid]>=0?'+':'')+J.offsets[gid]+'y';rJR();}
+function rJR(){const el=document.getElementById('juggle-results');if(!el)return;const gs=S.goals.filter(g=>g.type==='standard');if(!gs.length){el.innerHTML='<div class="txt-muted fs13">Add standard goals to see projections.</div>';return;}el.innerHTML='<div class="card"><div class="fw6 mb12">Projected Impact</div><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Goal</th><th>Baseline</th><th>Scenario</th><th>Change</th><th>Status</th></tr></thead><tbody>'+gs.map(g=>{const base=proj(g,false),sim=proj(g,true),tgt=g.category==='fire'?fireT():g.amount,diff=sim-base,pd=tgt>0?Math.min(100,sim/tgt*100):0,st=tgt===0?'No Target':pd>=100?'On Track':pd>=70?'At Risk':'Behind',cl=tgt===0?'':pd>=100?'txt-ok':pd>=70?'txt-warn':'txt-bad',os=(J.offsets[g.id]||0)!==0?' ('+(J.offsets[g.id]>0?'+':'')+J.offsets[g.id]+'y)':'';return'<tr><td><strong>'+g.name+'</strong>'+(os?'<span class="fs12 txt-muted">'+os+'</span>':'')+'</td><td class="mono">'+fmt(base)+'</td><td class="mono fw6 txt-acc">'+fmt(sim)+'</td><td class="mono '+(diff>=0?'txt-ok':'txt-bad')+'">'+(diff>=0?'+':'')+fmt(diff)+'</td><td><span class="fw5 '+cl+'">'+st+'</span></td></tr>';}).join('')+'</tbody></table></div></div>';}
+
+// ── Insights ───────────────────────────────────────────────────────────
+function renderInsights(){const el=document.getElementById('insights-content');if(!el)return;const p=S.profile||{},tgt=fireT(),tp=(S.investments||[]).reduce((s,i)=>s+(i.value||0),0),tsf=(S.savedFunds||[]).reduce((s,f)=>s+(f.amount||0),0),nw=tp+tsf,tsip=(S.investments||[]).reduce((s,i)=>s+(i.sip||0),0),fg=S.goals.find(g=>g.category==='fire'&&g.type==='standard'),fp=fg?proj(fg,false):tp,fpc=tgt>0?Math.min(100,fp/tgt*100):0,fbc=fpc>=100?'':fpc>=70?'warn':'bad',gs=S.goals.filter(g=>g.type==='standard');
+const gr=gs.map(g=>{const gp=proj(g,false),gt=g.category==='fire'?tgt:g.amount,pd=gt>0?Math.min(100,gp/gt*100):0,st=gt===0?'No Target':pd>=100?'On Track':pd>=70?'At Risk':'Behind',cc=gt===0?'h-neu':pd>=100?'h-on':pd>=70?'h-at':'h-off',bc=cc==='h-on'?'':cc==='h-at'?'warn':'bad';return'<tr><td><strong>'+g.name+'</strong><br><span class="fs12 txt-muted">Target: '+g.year+'</span></td><td class="mono">'+fmt(gp)+'</td><td class="mono">'+(gt>0?fmt(gt):'--')+'</td><td>'+(gt>0?'<div class="progress-bar-wrap" style="width:80px"><div class="progress-bar-fill '+bc+'" style="width:'+Math.min(100,pd).toFixed(0)+'%"></div></div>':'')+'</td><td><span class="hchip '+cc+'">'+st+'</span></td></tr>';}).join('');
+const acts=[];if(!p.age||!p.expenses)acts.push({t:'warn',m:'Complete your Profile to unlock FIRE projections.'});if(!S.goals.length)acts.push({t:'warn',m:'Add at least one goal to start tracking.'});if(!S.investments.length)acts.push({t:'warn',m:'Add investments and link them to goals.'});if(tgt>0&&fpc>=100)acts.unshift({t:'ok',m:'FIRE target achieved in projection! '+fmt(fp)+' vs target '+fmt(tgt)+'.'});gs.forEach(g=>{const gp=proj(g,false),gt=g.category==='fire'?tgt:g.amount;if(gt>0&&gp<gt*0.7)acts.push({t:'bad',m:g.name+' is significantly behind: projected '+fmt(gp)+' vs target '+fmt(gt)+'.'});else if(gt>0&&gp<gt)acts.push({t:'at',m:g.name+' is at risk. Consider increasing SIPs or extending the timeline.'});else if(gt>0)acts.push({t:'ok',m:g.name+' is on track. Projected '+fmt(gp)+'.'});});
+const ds=S.dependencies||[];let depAnn=0;ds.forEach(d=>{if(d.freq==='monthly')depAnn+=(d.amount||0)*12;else if(d.freq==='annual')depAnn+=d.amount||0;});if(depAnn>0)acts.push({t:'at',m:'Annual dependency cost: '+fmt(depAnn)+' across '+ds.length+' obligation(s).'});
+const ah=acts.slice(0,10).map(a=>{const cl=a.t==='ok'?'ok':a.t==='bad'?'bad':'warn',dc=a.t==='ok'?'dot-ok':a.t==='bad'?'dot-bad':'dot-warn';return'<div class="action-item '+cl+'"><div class="action-dot '+dc+'"></div><div class="fs13">'+a.m+'</div></div>';}).join('');
+el.innerHTML='<div class="grid-3"><div class="stat-card"><div class="stat-label">FIRE Corpus Target</div><div class="stat-val">'+fmt(tgt)+'</div><div class="stat-sub">'+(p.expenses?(p.mult||25)+'x annual expenses':'Set in Profile')+'</div></div><div class="stat-card"><div class="stat-label">Total Portfolio</div><div class="stat-val">'+fmt(tp)+'</div><div class="stat-sub">'+((S.investments||[]).length)+' investment(s)</div></div><div class="stat-card"><div class="stat-label">Net Worth</div><div class="stat-val">'+fmt(nw)+'</div><div class="stat-sub">Portfolio + Saved funds</div></div></div><div class="grid-3"><div class="stat-card"><div class="stat-label">Monthly SIP Total</div><div class="stat-val">'+fmt(tsip)+'</div><div class="stat-sub">Across all investments</div></div><div class="stat-card"><div class="stat-label">FIRE Readiness</div><div class="stat-val" style="color:'+(fpc>=100?'var(--ok)':fpc>=70?'var(--warn)':'var(--bad)')+'">'+fpc.toFixed(1)+'%</div><div class="stat-sub">'+fmt(fp)+' projected</div></div><div class="stat-card"><div class="stat-label">Years to FIRE</div><div class="stat-val">'+(p.fireAge&&p.age?Math.max(0,p.fireAge-p.age)+'y':'--')+'</div><div class="stat-sub">'+(p.fireAge?'Target age '+p.fireAge:'Set in Profile')+'</div></div></div>'+(tgt>0?'<div class="card mb12"><div class="row-between mb8"><span class="fw6">FIRE Progress</span><span class="mono txt-acc fw6">'+fpc.toFixed(1)+'%</span></div><div class="progress-bar-wrap" style="height:12px"><div class="progress-bar-fill '+fbc+'" style="width:'+fpc.toFixed(1)+'%;height:12px"></div></div><div class="row-between mt4 fs12 txt-muted"><span>'+fmt(fp)+' projected</span><span>'+fmt(tgt)+' target</span></div></div>':'')+(gs.length?'<div class="card mb12"><div class="fw6 mb12">Goal Health</div><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Goal</th><th>Projected</th><th>Target</th><th>Progress</th><th>Status</th></tr></thead><tbody>'+gr+'</tbody></table></div></div>':'')+(acts.length?'<div class="card"><div class="fw6 mb12">Action Items</div>'+ah+'</div>':'');}
+
+// ── Admin ──────────────────────────────────────────────────────────────
+function renderAdmin(){const el=document.getElementById('admin-content');if(!el)return;const s=JSON.parse(localStorage.getItem(ACCESS_KEY)||'null'),ds=(localStorage.getItem('fire_v9')||'').length;el.innerHTML='<div class="card"><div class="fw6 mb12">Access Control</div><div class="mb8"><label style="margin-bottom:6px">User Passcode</label><div class="mono-box">'+PASSCODE+'<button class="btn-edit btn-sm" onclick="navigator.clipboard.writeText(\''+PASSCODE+'\').then(()=>showToast(\'Copied!\'))"><i class="ti ti-copy"></i> Copy</button></div></div><div class="mb8"><label style="margin-bottom:6px">Admin Code</label><div class="mono-box">'+ADMIN_CODE+'<button class="btn-edit btn-sm" onclick="navigator.clipboard.writeText(\''+ADMIN_CODE+'\').then(()=>showToast(\'Copied!\'))"><i class="ti ti-copy"></i> Copy</button></div></div><p class="txt-muted fs12">Share the user passcode with viewers. Admin code grants this panel.</p></div><div class="card"><div class="fw6 mb12">Architecture Notes</div><ul style="padding-left:18px;font-size:13px;color:var(--txt2);line-height:2.1"><li>All data stored in localStorage key <code style="background:var(--surf3);padding:1px 5px;border-radius:4px">fire_v9</code>.</li><li>Sessions are 2-hour tokens stored under <code style="background:var(--surf3);padding:1px 5px;border-radius:4px">fire_access_v1</code>.</li><li>To revoke: clear <code style="background:var(--surf3);padding:1px 5px;border-radius:4px">fire_access_v1</code> in browser DevTools &rarr; Application &rarr; Local Storage.</li><li>No server or network calls &mdash; fully offline once CDN fonts load.</li><li>Migrate by copying the <code style="background:var(--surf3);padding:1px 5px;border-radius:4px">fire_v9</code> localStorage value between devices.</li></ul></div><div class="card"><div class="fw6 mb12">This Device</div><div class="fs13 mb4">User: <strong>'+(s?s.name:'--')+'</strong></div><div class="fs13 mb4">Session started: <strong>'+(s?new Date(s.ts).toLocaleString():'--')+'</strong></div><div class="fs13 mb4">Admin access: <strong>'+(s&&s.isAdmin?'Yes':'No')+'</strong></div><div class="fs13 mb8">Data stored: <strong>'+(ds/1024).toFixed(1)+' KB</strong></div><div class="row-gap"><button class="btn-warn btn-sm" onclick="clrSess()"><i class="ti ti-logout"></i> Clear Session</button><button class="btn-bad btn-sm" onclick="_arm(this,clrAll)"><i class="ti ti-trash"></i> Clear All Data</button></div></div>';}
+function clrSess(){localStorage.removeItem(ACCESS_KEY);showToast('Session cleared.');setTimeout(()=>signOut(),1200);}
+function clrAll(){localStorage.removeItem('fire_v9');localStorage.removeItem(ACCESS_KEY);location.reload();}
+
+// ── Two-tap confirm ────────────────────────────────────────────────────
+function _arm(btn,action){if(!btn._cp){btn._orig=btn.innerHTML;btn._cp=true;btn.innerHTML='<i class="ti ti-alert-circle"></i> Confirm?';btn.style.color='var(--warn)';btn._t=setTimeout(()=>{btn._cp=false;btn.innerHTML=btn._orig;btn.style.color='';},2500);return;}clearTimeout(btn._t);btn._cp=false;btn.innerHTML=btn._orig;btn.style.color='';action();}
+
+// ── Load sample / Start fresh ──────────────────────────────────────────
+function loadSample(){const s=SAMPLES[Math.floor(Math.random()*SAMPLES.length)];S=JSON.parse(JSON.stringify(s));save();renderAll();showToast('Sample loaded!');}
+function startFresh(){S={profile:{},goals:[],investments:[],dependencies:[],savedFunds:[],projectedFunds:[]};save();renderAll();showToast('Cleared — fresh start!');}
+
+// ── Fund impact helpers ────────────────────────────────────────────────
+function fundContrib(f,g){const yr=g.year,sy=f.startYear||CY;if(sy>yr)return 0;const ey=f.endYear?Math.min(f.endYear,yr):yr;if(f.freq==='once')return f.amount;if(f.freq==='annual')return f.amount*Math.max(0,ey-sy+1);if(f.freq==='monthly')return f.amount*Math.max(0,(ey-sy)*12);return 0;}
+function fundImpactHtml(f,g,savedAmt){if(!g)return'';const contrib=savedAmt!==undefined?savedAmt:fundContrib(f,g);if(contrib<=0)return'';if(g.type==='liability'){const adjOut=Math.max(0,(g.outstanding||0)-contrib);const remBef=calcRem(g.outstanding||0,g.interestRate||0,g.emi||1);const remAft=calcRem(adjOut,g.interestRate||0,g.emi||1);const savedMs=remBef-remAft;const savedInt=Math.max(0,savedMs*(g.emi||0)-contrib);const pyBef=CY+Math.ceil(remBef/12),pyAft=CY+Math.ceil(remAft/12);return'<div style="display:flex;align-items:center;flex-wrap:wrap;gap:5px;font-size:11px;background:var(--acc-dim);border-radius:var(--r);padding:4px 8px;margin-top:6px"><i class="ti ti-arrow-up-right" style="font-size:11px;color:var(--acc)"></i><span style="color:var(--acc-txt);font-weight:500">Prepay '+fmt(Math.round(contrib))+'</span><span style="color:var(--txt3)">·</span><span style="color:var(--txt2)">Payoff '+pyBef+' → '+pyAft+'</span>'+(savedMs>0?'<span style="color:var(--txt3)">·</span><span style="color:var(--ok)">Saves '+fmtM(savedMs)+'</span>':'')+'</div>';}const tgt=g.category==='fire'?fireT():g.amount;if(!tgt)return'';const totalWith=proj(g,false),totalWithout=totalWith-contrib;const pB=Math.min(100,totalWithout/tgt*100),pA=Math.min(100,totalWith/tgt*100);const sB=pB>=100?'on':pB>=75?'at':'off',sA=pA>=100?'on':pA>=75?'at':'off';const SL={on:'On track',at:'At risk',off:'Off track'},SC={on:'h-on',at:'h-at',off:'h-off'};let gapMsg;if(totalWith>=tgt){gapMsg=totalWithout>=tgt?'Already funded':'Closes '+fmt(Math.round(tgt-totalWithout))+' gap ✓';}else{gapMsg='Gap '+fmt(Math.round(tgt-totalWithout))+' → '+fmt(Math.round(tgt-totalWith));}const stHtml=sB!==sA?'<span class="hchip '+SC[sB]+'" style="font-size:10px;padding:1px 5px">'+SL[sB]+'</span><span style="color:var(--txt3)">→</span><span class="hchip '+SC[sA]+'" style="font-size:10px;padding:1px 5px">'+SL[sA]+'</span>':'<span class="hchip '+SC[sA]+'" style="font-size:10px;padding:1px 5px">'+SL[sA]+'</span>';return'<div style="display:flex;align-items:center;flex-wrap:wrap;gap:5px;font-size:11px;background:var(--acc-dim);border-radius:var(--r);padding:4px 8px;margin-top:6px"><i class="ti ti-arrow-up-right" style="font-size:11px;color:var(--acc)"></i><span style="color:var(--acc-txt);font-weight:500">+'+fmt(Math.round(contrib))+'</span><span style="color:var(--txt3)">·</span>'+stHtml+'<span style="color:var(--txt3)">·</span><span style="color:var(--txt2)">'+gapMsg+'</span></div>';}
+
+// ── Toast ──────────────────────────────────────────────────────────────
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.opacity='1';clearTimeout(t._t);t._t=setTimeout(()=>{t.style.opacity='0';},2400);}
+
+// ── Boot ───────────────────────────────────────────────────────────────
+window.onload=function(){checkAccess();};
+</script>
+</body>
+</html>
